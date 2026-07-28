@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SoCal Gas System Outlook - Interstate Supply Board</title>
+<style>
+  /* ============ EDIT FONT SIZES HERE ============ */
+  :root{
+    --fs-h1:25px; --fs-sub:13.5px; --fs-h2:14px; --fs-h3:13.5px;
+    --fs-body:13.5px; --fs-small:12.5px; --fs-tiny:11.5px; --fs-kpi:23px; --fs-svg:11px;
+    --lh:1.6;
+  }
+  /* ============ COLORS ============ */
+  :root{
+    --bg:#0c1116; --panel:#141b22; --panel2:#1a232c; --line:#27323d; --line2:#324150;
+    --txt:#e7eef5; --muted:#93a6b8; --dim:#677c8e;
+    --accent:#39b3ff; --accent2:#5ec2ff; --accentdim:#16384d;
+    --green:#34d27b; --amber:#ffb648; --red:#ff6b74; --violet:#b088ff;
+    --sched:#39b3ff; --unused:#34d27b; --unknown:#3d4a57;
+    --mono:"SFMono-Regular",ui-monospace,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);
+       font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+       font-size:var(--fs-body);line-height:var(--lh);-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1120px;margin:0 auto;padding:30px 26px 70px}
+  a{color:var(--accent2)}
+  header{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;
+         border-bottom:1px solid var(--line);padding-bottom:16px;flex-wrap:wrap}
+  .htitle{display:flex;gap:14px;align-items:center}
+  .mark{width:42px;height:42px;border-radius:9px;background:var(--accentdim);color:var(--accent2);
+        display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex:none;
+        border:1px solid var(--line2);letter-spacing:.5px}
+  h1{font-size:var(--fs-h1);margin:0;letter-spacing:-.3px;line-height:1.2}
+  .subtitle{color:var(--muted);font-size:var(--fs-sub);margin-top:3px}
+  .status{text-align:right;font-size:var(--fs-tiny);color:var(--dim);font-family:var(--mono)}
+
+  .banner{margin:16px 0 0;padding:11px 14px;border-radius:8px;border:1px solid #5a4519;background:#1c1710;
+          color:var(--amber);font-size:var(--fs-small);font-weight:600}
+  .indep{margin:12px 0 0;padding:11px 14px;border-radius:8px;border:1px solid var(--line2);
+         background:var(--panel2);color:var(--muted);font-size:var(--fs-small)}
+
+  h2.sec{font-size:var(--fs-h2);text-transform:uppercase;letter-spacing:1.4px;color:var(--accent2);
+         margin:36px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line);font-weight:600}
+  h3{font-size:var(--fs-h3);margin:0 0 7px;font-weight:600}
+  p{margin:0 0 11px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:13px}
+  .card.overlaybox{border-color:#4a3a5c;background:#171320;border-left:3px solid var(--violet)}
+  .note{color:var(--muted);font-size:var(--fs-tiny);line-height:1.5}
+
+  table{width:100%;border-collapse:collapse;font-size:var(--fs-small)}
+  th{text-align:left;color:var(--dim);font-weight:600;text-transform:uppercase;letter-spacing:.7px;
+     font-size:var(--fs-tiny);border-bottom:1px solid var(--line2);padding:8px 10px;vertical-align:bottom}
+  td{border-bottom:1px solid var(--line);padding:8px 10px;vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  td.num{font-family:var(--mono);text-align:right;white-space:nowrap}
+  td.name{font-weight:600}
+  .miss{color:var(--dim);font-style:italic}
+
+  .tag{display:inline-block;font-size:10.5px;font-family:var(--mono);letter-spacing:.4px;
+       padding:2px 6px;border-radius:3px;border:1px solid var(--line2);color:var(--dim);white-space:nowrap}
+  .tag.ok{border-color:#1d4b32;background:#0f2318;color:var(--green)}
+  .tag.warn{border-color:#5a4519;background:#1c1710;color:var(--amber)}
+  .tag.bad{border-color:#5a2630;background:#1c1215;color:var(--red)}
+  .tag.info{border-color:#3a3050;background:#181428;color:var(--violet)}
+
+  .grid{display:grid;gap:12px}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  @media(max-width:860px){.g3{grid-template-columns:1fr}}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:13px 15px}
+  .kpi .k{font-size:var(--fs-tiny);color:var(--dim);text-transform:uppercase;letter-spacing:.7px}
+  .kpi .v{font-size:var(--fs-kpi);font-family:var(--mono);margin:5px 0 2px;line-height:1.15}
+  .kpi .s{font-size:var(--fs-tiny);color:var(--muted);line-height:1.45}
+  .kpi.good .v{color:var(--green)} .kpi.warn .v{color:var(--amber)} .kpi.bad .v{color:var(--red)}
+
+  ul,ol{margin:0 0 11px;padding-left:19px} li{margin-bottom:6px}
+  svg{display:block;width:100%;height:auto}
+  .lg{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:var(--fs-tiny);color:var(--muted)}
+  .lg i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+  footer{margin-top:42px;padding-top:15px;border-top:1px solid var(--line);color:var(--dim);font-size:var(--fs-tiny)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="htitle">
+      <div class="mark">SGSO</div>
+      <div>
+        <h1 id="title">SoCal Gas System Outlook</h1>
+        <div class="subtitle" id="subtitle">-</div>
+      </div>
+    </div>
+    <div class="status" id="stamp"></div>
+  </header>
+
+  <div class="banner" id="poc"></div>
+  <div class="indep" id="indep"></div>
+
+  <h2 class="sec">Interstate supply into SoCalGas</h2>
+  <div class="grid g3" id="kpis"></div>
+
+  <div class="card" style="margin-top:13px">
+    <h3>Coverage and OFO proximity</h3>
+    <p class="note" style="margin-bottom:4px">Each delivery point into the SoCalGas system, drawn to its operating
+      capacity. Blue is scheduled, green is unused, grey is a point whose value could not be captured. The board
+      will not report a single system imbalance while grey remains: a partial total presented as a whole number is
+      the failure mode worth engineering against.</p>
+    <div id="cov"></div>
+    <div class="lg">
+      <span><i style="background:var(--sched)"></i>Scheduled</span>
+      <span><i style="background:var(--unused)"></i>Unused capacity</span>
+      <span><i style="background:var(--unknown)"></i>Not captured</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Captured delivery points</h3>
+    <table><thead><tr><th>Point</th><th>Pipeline</th><th>Cycle</th>
+      <th style="text-align:right">Operating cap</th><th style="text-align:right">Scheduled</th>
+      <th style="text-align:right">Available</th><th style="text-align:right">Utilisation</th></tr></thead>
+      <tbody id="ptBody"></tbody></table>
+    <div class="note" id="ptNotes" style="margin-top:10px"></div>
+  </div>
+
+  <h2 class="sec">Source registry</h2>
+  <p class="note" id="schemaNote"></p>
+  <div class="card" style="padding:4px 6px">
+    <table><thead><tr><th>Pipeline</th><th>Access</th><th>What that means</th><th>Last capture</th></tr></thead>
+      <tbody id="srcBody"></tbody></table>
+  </div>
+
+  <h2 class="sec">SoCalGas Envoy overlay</h2>
+  <div class="card overlaybox">
+    <h3 id="ovLabel" style="color:var(--violet)"></h3>
+    <p class="note" id="ovProv"></p>
+    <p class="note" id="ovCaution" style="color:var(--amber)"></p>
+    <p class="note" id="ovStale"></p>
+    <table><tbody id="ovBody"></tbody></table>
+    <p class="note" id="ovImplied" style="margin-top:11px"></p>
+  </div>
+
+  <h2 class="sec">OFO mechanics</h2>
+  <div class="card" id="ofoBox"></div>
+
+  <h2 class="sec">Demand forecast</h2>
+  <div class="card" id="demandBox"></div>
+
+  <footer id="foot"></footer>
+</div>
+
+<script src="data.js"></script>
+<script>
+/* Inline fallback copy of the feed so this page renders when opened alone from
+   the file system. The external data.js loads first via the tag above and wins.
+   ASCII only. Never place a closing script token or an HTML comment marker here. */
+window.SGSO = window.SGSO || {
+  meta: {
+    title: "SoCal Gas System Outlook",
+    subtitle: "Interstate supply into the SoCalGas system, from FERC-jurisdictional pipeline postings",
+    version: "0.1 - proof of concept",
+    gas_day: "2026-07-27",
+    built: "2026-07-27",
+    independence: "Built and maintained independently. The load-bearing supply figures come from FERC-jurisdictional interstate pipeline electronic bulletin boards, which SoCalGas does not operate or control. Fields that exist only in SoCalGas Envoy postings are shown in a separate, labelled overlay and are never used to compute the headline balance.",
+    poc_warning: "PROOF OF CONCEPT. Figures below were captured manually in a browser session on 2026-07-27 and are NOT auto-refreshing yet. Do not use for scheduling decisions."
+  },
+
+  /* ---- Source registry. Drives the parser; documents access reality. ---- */
+  sources: [
+    {tsp:"Kern River Gas Transmission", code:"KRGT", duns:"621617372",
+     url:"https://services.kernrivergas.com/portal/Informational-Postings/Capacity/Operationally-Available",
+     covers:["Kern River","Mojave"], access:"blocked-automation",
+     access_note:"Richest report of the five - one table carries both Kern and Mojave scheduled quantities across 18 NAESB columns. Form is POST-only with no query parameters and is guarded by an invisible reCAPTCHA, so unattended polling is not viable. Refresh is human-triggered until a registered NAESB feed is in place.",
+     captured:"2026-07-27 21:32:17", cycle:"ID2", verified:true},
+
+    {tsp:"El Paso Natural Gas", code:"EPNG", duns:"8001703",
+     url:"https://pipeline2.kindermorgan.com/Capacity/OpAvailPoint.aspx?code=EPNG",
+     covers:["El Paso Natural Gas"], access:"automatable",
+     access_note:"Kinder Morgan platform. No bot detection. ASP.NET WebForms postback carrying viewstate, results paginated at 75 rows. Needs a GET-then-POST session and page walking, but nothing adversarial.",
+     captured:"2026-07-27 21:31", cycle:"INTRADAY 3", verified:true},
+
+    {tsp:"Transwestern Pipeline", code:"TW", duns:null,
+     url:"https://pipeline2.kindermorgan.com/Capacity/OpAvailPoint.aspx?code=TW",
+     covers:["Transwestern"], access:"automatable-untested",
+     access_note:"Same Kinder Morgan platform and URL pattern as EPNG. Expected to behave identically; not yet exercised. TSP code needs confirming.",
+     captured:null, cycle:null, verified:false},
+
+    {tsp:"Mojave Pipeline", code:"MOPC", duns:null,
+     url:"https://services.kernrivergas.com/portal/Informational-Postings/Capacity/Operationally-Available",
+     covers:["Mojave"], access:"via-kern-river",
+     access_note:"Mojave scheduled quantities are posted inside Kern River's report as a separate column, so no independent fetch is required. Inherits Kern River's reCAPTCHA constraint.",
+     captured:"2026-07-27 21:32:17", cycle:"ID2", verified:true},
+
+    {tsp:"North Baja Pipeline", code:"NBAJA", duns:null,
+     url:null, covers:["North Baja"], access:"endpoint-dead",
+     access_note:"The long-standing ebb.northbaja.com address no longer resolves - DNS returns NXDOMAIN. TC Energy consolidated its bulletin boards and the replacement endpoint has not been identified. Blythe therefore has no FERC-side figure in this build.",
+     captured:null, cycle:null, verified:false}
+  ],
+
+  /* ---- NAESB WGQ Operationally Available Capacity - the standard schema. ---- */
+  naesb_schema: {
+    note:"Field names are standardised across every FERC-jurisdictional interstate pipeline. Access methods are not. This is why the parser is config-driven per source rather than per pipeline.",
+    core: ["Eff Gas Day","Eff Time","End Eff Gas Day","Cycle","Flow Ind","Loc Purp Desc",
+           "Loc/QTI","Loc","Loc Prop","Loc Name","Design Capacity","Operating Capacity",
+           "Total Scheduled Quantity","Operationally Available Capacity","Meas Basis Desc",
+           "IT","All Qty Avail"],
+    variants: {
+      KRGT:"Splits Total Scheduled Quantity into two columns, one per pipeline: 'Total Scheduled Quantity-Kern' and 'Total Scheduled Quantity-Mojave'.",
+      EPNG:"Adds 'Loc Zn', 'Loc (Segment)' and 'Qty Reason'. Single 'Total Scheduled Quantity' column."
+    }
+  },
+
+  /* ---- Captured delivery points into the SoCalGas system. FERC-sourced. ---- */
+  points: [
+    {tsp:"KRGT", loc:"332531", loc_prop:"025011", name:"Wheeler Ridge - SoCal Gas",
+     purpose:"Delivery Location", cycle:"ID2", gas_day:"2026-07-27",
+     design:908871, operating:1056000, sched:39232, sched_detail:{Kern:39232, Mojave:0},
+     available:1016768, units:"Dth", verified:true},
+
+    {tsp:"KRGT", loc:"332554", loc_prop:"025032", name:"Kramer Junction - SoCal Gas",
+     purpose:"Delivery Location", cycle:"ID2", gas_day:"2026-07-27",
+     design:550000, operating:729920, sched:639248, sched_detail:{Kern:627875, Mojave:11373},
+     available:90672, units:"Dth", verified:true},
+
+    {tsp:"KRGT", loc:"349545", loc_prop:"027002", name:"Victorville - High Desert",
+     purpose:"Delivery Location", cycle:"ID2", gas_day:"2026-07-27",
+     design:282000, operating:155000, sched:117522, sched_detail:{Kern:117522, Mojave:0},
+     available:37478, units:"Dth", verified:true,
+     note:"High Desert lateral, not a SoCalGas citygate delivery. Shown for completeness; excluded from the supply total."},
+
+    {tsp:"EPNG", loc:null, loc_prop:null, name:"Ehrenberg - SoCal Gas",
+     purpose:"Delivery Location", cycle:"INTRADAY 3", gas_day:"2026-07-27",
+     design:null, operating:null, sched:null, available:null, units:"Dth", verified:false,
+     note:"EPNG grid paginates at 75 rows and this point sits beyond page 1. Schema and access confirmed; value not yet captured."},
+
+    {tsp:"EPNG", loc:null, loc_prop:null, name:"Topock - SoCal Gas",
+     purpose:"Delivery Location", cycle:"INTRADAY 3", gas_day:"2026-07-27",
+     design:null, operating:null, sched:null, available:null, units:"Dth", verified:false,
+     note:"Same pagination gap as Ehrenberg."},
+
+    {tsp:"TW", loc:null, loc_prop:null, name:"Needles - SoCal Gas",
+     purpose:"Delivery Location", cycle:null, gas_day:"2026-07-27",
+     design:null, operating:null, sched:null, available:null, units:"Dth", verified:false,
+     note:"Transwestern not yet exercised."},
+
+    {tsp:"NBAJA", loc:null, loc_prop:null, name:"Blythe - SoCal Gas",
+     purpose:"Delivery Location", cycle:null, gas_day:"2026-07-27",
+     design:null, operating:null, sched:null, available:null, units:"Dth", verified:false,
+     note:"No reachable endpoint. See source registry."}
+  ],
+
+  /* ---- SoCalGas Envoy overlay. NOT used in the headline balance. ---- */
+  overlay: {
+    label:"SoCalGas Envoy overlay",
+    provenance:"Published by SoCalGas under CPUC Rule 30 and Rule 41. SoCalGas is a Hinshaw pipeline, exempt from FERC jurisdiction, so none of these fields has a federal equivalent or an independent second source.",
+    caution:"Shown for context and cross-checking only. Every figure here is produced by the same party that issues the OFOs this board is meant to anticipate.",
+    gas_day:"2026-06-28", cycle:"Intraday 4", stale:true,
+    stale_note:"Captured on an earlier session and one month older than the FERC-side rows above. Not refreshed in this build.",
+    fields: [
+      {k:"Balancing status", v:"Monthly - High OFO (Stage 3.1, 15%)"},
+      {k:"Cycle status", v:"Open"},
+      {k:"Total scheduled", v:"1,873,167 Dth"},
+      {k:"Forecasted send out", v:"1,478,297 Dth", note:"Calculated by SoCalGas Gas Control. No public methodology."},
+      {k:"Total net system capacity", v:"1,979,297 Dth"},
+      {k:"Storage withdrawal capacity", v:"187,000 Dth", sub:"net 66,434"},
+      {k:"Storage injection capacity", v:"501,000 Dth", sub:"net 284,944"}
+    ],
+    implied_imbalance: 394870,
+    implied_note:"Total scheduled minus forecasted send out = +394,870 Dth of surplus supply, which is consistent with the High OFO that was posted. Arithmetic ours, inputs theirs."
+  },
+
+  /* ---- OFO mechanics. Public tariff, so safe to rely on. ---- */
+  ofo: {
+    source:"SoCalGas Rule 41 and the Envoy High/Low OFO Calculation user guides.",
+    definition_high:"A High OFO is declared when anticipated deliveries into the system exceed the forecasted capacity of the system for a given day - specifically when Forecasted Storage Injection for Balancing exceeds the Storage Injection Limit for Balancing.",
+    definition_low:"A Low OFO is declared when anticipated deliveries are less than the forecasted capacity - when the Forecasted Total Daily Customer Imbalance exceeds the Storage Withdrawal Limit for Balancing.",
+    declarable_cycles:"Evening (Cycle 2) and Intraday 1 (Cycle 3) only. Never on Timely, Intraday 2 or Intraday 3. Once declared it holds for the whole gas day.",
+    calc_times: [
+      {cycle:"Timely",     when:"7:00 am one day prior to flow"},
+      {cycle:"Evening",    when:"3:00 pm one day prior to flow"},
+      {cycle:"Intraday 1", when:"8:00 pm one day prior to flow"},
+      {cycle:"Intraday 2", when:"11:30 am on the flow date"},
+      {cycle:"Intraday 3", when:"4:00 pm on the flow date"}
+    ],
+    tolerance_range:"0% to 25%, set by stage. Negative tolerances are capped at -5% across all stages until Aliso Canyon withdrawal capacity is unconstrained for load balancing.",
+    stages_verified: [
+      {stage:"1", tolerance:"-5%",  charge:"$0.25/Dth", basis:"Low OFO worked example in the SoCalGas user guide"},
+      {stage:"3", tolerance:"+15%", charge:"$5.00/Dth", basis:"High OFO worked example in the SoCalGas user guide; matches the Stage 3.1 posting captured above"}
+    ],
+    stages_unverified:"Stages 2, 4 and 5 exist in the Rule 41 table but their tolerances and charges were not confirmed from source in this build. Deliberately left out rather than guessed. Stage 5 and EFO add Daily Balancing Stand-by Rate charges on top of non-compliance charges.",
+    seasonal: {
+      injection_max:"817,000 Dth summer (Apr-Oct), 517,000 Dth winter (Nov-Mar)",
+      injection_pct:"44% summer, 69% winter",
+      withdrawal_max:"776,000 Dth summer, 1,389,000 Dth winter; 1,282,000 / 2,482,000 when the Aliso Canyon Withdrawal Protocol is met",
+      withdrawal_pct:"47% summer, 19% winter; 68% / 17% under the Aliso protocol"
+    }
+  },
+
+  /* ---- Demand signal. Heuristic, unfitted, honest about it. ---- */
+  demand: {
+    status:"not-fitted",
+    headline:"No demand forecast is published on this board yet.",
+    why:"A defensible send-out forecast is a regression of observed system send-out on heating and cooling degree days. That needs months of paired history. This build has none, so nothing is projected rather than projecting something unfounded.",
+    plan: [
+      "Log every captured cycle to a history file starting now.",
+      "Pull NWS gridpoint forecasts for the SoCalGas territory (Los Angeles, Burbank, Riverside, San Diego) and compute HDD and CDD for the next seven days. The NWS API is free, keyless and CORS-enabled.",
+      "Once roughly one heating season of paired data exists, fit send-out against degree days and publish the fit statistics alongside every forecast.",
+      "Until then this panel states the gap instead of filling it."
+    ],
+    noaa_api:"https://api.weather.gov/points/{lat},{lon}/forecast"
+  },
+
+  disclaimer:"Independent analysis. Not affiliated with, endorsed by, or speaking for SoCalGas, Sempra, or any pipeline operator. Supply figures are reproduced from public FERC-jurisdictional electronic bulletin board postings; overlay figures are reproduced from public SoCalGas Envoy postings. Verify against source before making any scheduling or trading decision."
+};
+</script>
+<script>
+(function(){
+  var D = window.SGSO, $ = function(s){ return document.querySelector(s); };
+  function esc(t){ return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function n(v){ return v==null ? null : Number(v).toLocaleString(); }
+  if(!D){ $('#foot').textContent='Data file not found.'; return; }
+
+  $('#title').textContent = D.meta.title;
+  $('#subtitle').textContent = D.meta.subtitle;
+  $('#stamp').innerHTML = esc(D.meta.version)+'<br>gas day '+esc(D.meta.gas_day);
+  $('#poc').textContent = D.meta.poc_warning;
+  $('#indep').textContent = D.meta.independence;
+
+  var pts = D.points;
+  var citygate = pts.filter(function(p){ return !/High Desert/i.test(p.name); });
+  var got = citygate.filter(function(p){ return p.sched!=null; });
+  var supply = got.reduce(function(a,p){ return a+p.sched; },0);
+  var capGot = got.reduce(function(a,p){ return a+(p.operating||0); },0);
+
+  // ---- KPIs ----
+  $('#kpis').innerHTML = [
+    {k:'Scheduled supply captured', v:n(supply)+' Dth', s:got.length+' of '+citygate.length+
+       ' citygate delivery points. Partial - not a system total.', cls:'warn'},
+    {k:'Operating capacity at those points', v:n(capGot)+' Dth',
+       s:'Headroom '+n(capGot-supply)+' Dth ('+Math.round((capGot-supply)/capGot*100)+'% unused).', cls:'good'},
+    {k:'Points not captured', v:String(citygate.length-got.length),
+       s:'Blocked, untested or endpoint dead. See source registry.', cls:'bad'}
+  ].map(function(x){
+    return '<div class="kpi '+x.cls+'"><div class="k">'+esc(x.k)+'</div><div class="v">'+esc(x.v)+
+           '</div><div class="s">'+esc(x.s)+'</div></div>';
+  }).join('');
+
+  // ---- coverage chart ----
+  (function(){
+    var W=1040, rowH=34, padL=210, padR=90, top=8;
+    var H = top + pts.length*rowH + 26;
+    var maxCap = Math.max.apply(null, pts.map(function(p){ return p.operating||0; }).concat([1000000]));
+    var barW = W - padL - padR;
+    var s=['<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" font-family="'+
+           'ui-monospace,Menlo,Consolas,monospace" font-size="11">'];
+    function sT(x,y,t,fill,anchor){
+      return '<text x="'+x+'" y="'+y+'" text-anchor="'+(anchor||'start')+'" fill="'+fill+
+             '" stroke="#0c1116" stroke-width="2.6" paint-order="stroke" font-size="11">'+esc(t)+'</text>';
+    }
+    pts.forEach(function(p,i){
+      var y = top + i*rowH, bh = 17;
+      var known = p.sched!=null && p.operating!=null;
+      s.push(sT(padL-10, y+bh-4, p.name, known?'#e7eef5':'#677c8e', 'end'));
+      if(known){
+        var full = Math.max(6, (p.operating/maxCap)*barW);
+        var sw = (p.sched/p.operating)*full;
+        s.push('<rect x="'+padL+'" y="'+y+'" width="'+full+'" height="'+bh+'" rx="2" fill="#34d27b" opacity="0.72"/>');
+        s.push('<rect x="'+padL+'" y="'+y+'" width="'+sw+'" height="'+bh+'" rx="2" fill="#39b3ff"/>');
+        s.push(sT(padL+full+8, y+bh-4, Math.round(p.sched/p.operating*100)+'%', '#93a6b8'));
+      } else {
+        s.push('<rect x="'+padL+'" y="'+y+'" width="'+barW+'" height="'+bh+'" rx="2" fill="#3d4a57" opacity="0.4"/>');
+        s.push(sT(padL+10, y+bh-4, 'not captured - '+(p.tsp||''), '#677c8e'));
+      }
+    });
+    s.push('<line x1="'+padL+'" y1="'+(top+pts.length*rowH-10)+'" x2="'+(padL+barW)+'" y2="'+
+           (top+pts.length*rowH-10)+'" stroke="#27323d"/>');
+    s.push(sT(padL, H-4, '0', '#677c8e'));
+    s.push(sT(padL+barW, H-4, n(maxCap)+' Dth operating capacity', '#677c8e', 'end'));
+    s.push('</svg>');
+    $('#cov').innerHTML = s.join('');
+  })();
+
+  // ---- point table ----
+  $('#ptBody').innerHTML = pts.map(function(p){
+    var known = p.sched!=null;
+    var util = known && p.operating ? Math.round(p.sched/p.operating*100)+'%' : '-';
+    var det = p.sched_detail ? Object.keys(p.sched_detail).map(function(k){
+      return k+' '+n(p.sched_detail[k]); }).join(', ') : '';
+    return '<tr><td class="name">'+esc(p.name)+(det?'<div class="note">'+esc(det)+'</div>':'')+'</td>'+
+      '<td>'+esc(p.tsp)+'</td><td>'+esc(p.cycle||'-')+'</td>'+
+      '<td class="num">'+(known?n(p.operating):'<span class="miss">-</span>')+'</td>'+
+      '<td class="num">'+(known?n(p.sched):'<span class="miss">-</span>')+'</td>'+
+      '<td class="num">'+(known?n(p.available):'<span class="miss">-</span>')+'</td>'+
+      '<td class="num">'+util+'</td></tr>';
+  }).join('');
+  $('#ptNotes').innerHTML = pts.filter(function(p){ return p.note; })
+    .map(function(p){ return '<b>'+esc(p.name)+'.</b> '+esc(p.note); }).join('<br>');
+
+  // ---- source registry ----
+  $('#schemaNote').textContent = D.naesb_schema.note;
+  var ACC = {'automatable':['ok','automatable'], 'automatable-untested':['warn','untested'],
+             'blocked-automation':['bad','blocked'], 'via-kern-river':['info','via KRGT'],
+             'endpoint-dead':['bad','dead']};
+  $('#srcBody').innerHTML = D.sources.map(function(s){
+    var a = ACC[s.access] || ['','?'];
+    return '<tr><td class="name">'+esc(s.tsp)+(s.url?'<div class="note"><a href="'+esc(s.url)+
+      '" target="_blank" rel="noopener">posting</a></div>':'')+'</td>'+
+      '<td><span class="tag '+a[0]+'">'+a[1]+'</span></td>'+
+      '<td class="note">'+esc(s.access_note)+'</td>'+
+      '<td class="note">'+esc(s.captured||'never')+(s.cycle?'<br>'+esc(s.cycle):'')+'</td></tr>';
+  }).join('');
+
+  // ---- overlay ----
+  var O = D.overlay;
+  $('#ovLabel').textContent = O.label;
+  $('#ovProv').textContent = O.provenance;
+  $('#ovCaution').textContent = O.caution;
+  $('#ovStale').textContent = O.stale ? O.stale_note : '';
+  $('#ovBody').innerHTML = O.fields.map(function(f){
+    return '<tr><td class="name" style="width:34%">'+esc(f.k)+'</td><td class="num" style="text-align:left">'+
+      esc(f.v)+(f.sub?' <span class="note">('+esc(f.sub)+')</span>':'')+
+      (f.note?'<div class="note">'+esc(f.note)+'</div>':'')+'</td></tr>';
+  }).join('');
+  $('#ovImplied').textContent = O.implied_note;
+
+  // ---- OFO mechanics ----
+  var F = D.ofo;
+  $('#ofoBox').innerHTML =
+    '<p>'+esc(F.definition_high)+'</p><p>'+esc(F.definition_low)+'</p>'+
+    '<p class="note"><b>When it can be declared.</b> '+esc(F.declarable_cycles)+'</p>'+
+    '<table><thead><tr><th>Cycle</th><th>OFO calculated</th></tr></thead><tbody>'+
+    F.calc_times.map(function(c){ return '<tr><td class="name">'+esc(c.cycle)+'</td><td>'+esc(c.when)+'</td></tr>'; }).join('')+
+    '</tbody></table>'+
+    '<p class="note" style="margin-top:11px"><b>Tolerances.</b> '+esc(F.tolerance_range)+'</p>'+
+    '<table><thead><tr><th>Stage</th><th>Tolerance</th><th>Non-compliance charge</th><th>Verified from</th></tr></thead><tbody>'+
+    F.stages_verified.map(function(s){ return '<tr><td class="name">'+esc(s.stage)+'</td><td class="num" style="text-align:left">'+
+      esc(s.tolerance)+'</td><td class="num" style="text-align:left">'+esc(s.charge)+'</td><td class="note">'+esc(s.basis)+'</td></tr>'; }).join('')+
+    '</tbody></table>'+
+    '<p class="note" style="margin-top:9px">'+esc(F.stages_unverified)+'</p>'+
+    '<p class="note"><b>Seasonal limits.</b> Injection '+esc(F.seasonal.injection_max)+' at '+esc(F.seasonal.injection_pct)+
+    '. Withdrawal '+esc(F.seasonal.withdrawal_max)+' at '+esc(F.seasonal.withdrawal_pct)+'.</p>'+
+    '<p class="note">Source: '+esc(F.source)+'</p>';
+
+  // ---- demand ----
+  var M = D.demand;
+  $('#demandBox').innerHTML =
+    '<h3>'+esc(M.headline)+' <span class="tag warn">'+esc(M.status)+'</span></h3>'+
+    '<p>'+esc(M.why)+'</p><p class="note"><b>Path to a real forecast:</b></p><ol>'+
+    M.plan.map(function(p){ return '<li class="note">'+esc(p)+'</li>'; }).join('')+'</ol>'+
+    '<p class="note">Weather source: <span style="font-family:var(--mono)">'+esc(M.noaa_api)+'</span></p>';
+
+  $('#foot').textContent = D.disclaimer + ' Built ' + D.meta.built + '.';
+})();
+</script>
+</body>
+</html>
